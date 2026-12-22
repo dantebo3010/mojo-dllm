@@ -68,6 +68,7 @@ def test_style_follows_tty_and_no_color() -> None:
             return True
 
     assert Style.for_stream(Tty(), {}).enabled
+    assert Style.for_stream(Tty(), {"NO_COLOR": ""}).enabled
     assert not Style.for_stream(Tty(), {"NO_COLOR": "1"}).enabled
     assert not Style.for_stream(io.StringIO(), {}).enabled
 
@@ -364,10 +365,3 @@ def test_run_double_dash_dash_h_forwards_the_prompt(monkeypatch: pytest.MonkeyPa
 def test_help_before_double_dash_still_prints_help(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(argv) == 0
     assert "Quick start" in capsys.readouterr().out
-
-def test_style_ignores_empty_no_color() -> None:
-    assert Style.for_stream(FakeStream(True), {"NO_COLOR": ""}).enabled
-    assert not Style.for_stream(FakeStream(True), {"NO_COLOR": "1"}).enabled
-
-
-
